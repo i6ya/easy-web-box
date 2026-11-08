@@ -1,0 +1,25 @@
+# Gradle / 构建
+.gradle/
+build/
+app/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# 本机配置
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# ZCode 会话文件
+.zcode/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 日志与临时
+*.log
+captures/
+.cxx/

@@ -23,3 +23,6 @@ Thumbs.db
 *.log
 captures/
 .cxx/
+
+# 运行时数据库产物
+*.db

@@ -1,5 +1,6 @@
 package com.xnksnmpy.webbox.data
 
+import android.net.Uri
 import org.json.JSONArray
 import java.io.File
 
@@ -63,5 +64,16 @@ class SiteStore(private val file: File) {
     fun updateLastUrl(siteId: String, url: String?) {
         if (url.isNullOrBlank()) return
         load().firstOrNull { it.id == siteId }?.let { update(it.copy(lastUrl = url)) }
+    }
+
+    companion object {
+        /** 宽松的网址规整：补 https 前缀，必须有含点号的域名；不合法返回 null */
+        fun normalizeUrl(raw: String): String? {
+            if (raw.isEmpty()) return null
+            val url = if (raw.startsWith("http://") || raw.startsWith("https://")) raw else "https://$raw"
+            val uri = Uri.parse(url)
+            val host = uri.host ?: return null
+            return if (host.contains('.')) url else null
+        }
     }
 }

@@ -12,13 +12,13 @@ import com.xnksnmpy.webbox.data.Site
 import com.xnksnmpy.webbox.databinding.ItemSiteDrawerBinding
 
 /**
- * 浏览页左侧抽屉的站点管理列表：点卡片切换（不刷新），支持拖动排序、长按删除、关键词过滤。
+ * 浏览页左侧抽屉的站点管理列表：点卡片切换（不刷新），支持拖动排序、⋮/长按弹操作菜单、关键词过滤。
  * 当前站点高亮，副标题展示实时页面标题（已打开）或域名（未打开）。
  */
 class SiteDrawerAdapter(
     private val onSelect: (Site) -> Unit,
     private val onStartDrag: (RecyclerView.ViewHolder) -> Unit,
-    private val onLongPress: (Site) -> Unit,
+    private val onMenu: (Site) -> Unit,
 ) : RecyclerView.Adapter<SiteDrawerAdapter.VH>() {
 
     data class Row(val site: Site, val subtitle: String, val active: Boolean)
@@ -92,7 +92,8 @@ class SiteDrawerAdapter(
             )
         )
         card.setOnClickListener { onSelect(row.site) }
-        card.setOnLongClickListener { onLongPress(row.site); true }
+        card.setOnLongClickListener { onMenu(row.site); true }
+        b.btnMore.setOnClickListener { onMenu(row.site) }
         b.btnDrag.setOnLongClickListener { onStartDrag(holder); true }
     }
 

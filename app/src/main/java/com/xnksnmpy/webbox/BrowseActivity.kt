@@ -256,7 +256,7 @@ class BrowseActivity : AppCompatActivity() {
     // ---------- 左侧抽屉：站点管理（切换 / 搜索 / 排序 / 编辑 / 删除 / 新增 / 设置） ----------
 
     private fun setupDrawer() {
-        drawerAdapter = SiteDrawerAdapter(::onDrawerSiteSelected, ::onDrawerStartDrag, ::onDrawerSiteLongPress)
+        drawerAdapter = SiteDrawerAdapter(::onDrawerSiteSelected, ::onDrawerStartDrag, ::showSiteMenu)
         binding.siteDrawer.layoutManager = LinearLayoutManager(this)
         binding.siteDrawer.adapter = drawerAdapter
         setupDrawerDrag()
@@ -313,8 +313,8 @@ class BrowseActivity : AppCompatActivity() {
         if (!drawerAdapter.isFiltering) drawerTouchHelper.startDrag(vh)
     }
 
-    /** 长按卡片：编辑 / 重新打开 / 删除 */
-    private fun onDrawerSiteLongPress(target: Site) {
+    /** 站点操作菜单（点卡片右侧 ⋮ 或长按卡片）：编辑 / 重新打开 / 删除 */
+    private fun showSiteMenu(target: Site) {
         MaterialAlertDialogBuilder(this)
             .setTitle(target.name)
             .setItems(

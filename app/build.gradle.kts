@@ -11,8 +11,9 @@ android {
         applicationId = "com.xnksnmpy.webbox"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // 版本号：每次改动递增，同步在根目录 CHANGELOG.md 记一笔（设置页会显示当前版本）
+        versionCode = 5
+        versionName = "0.5.1"
     }
 
     buildTypes {

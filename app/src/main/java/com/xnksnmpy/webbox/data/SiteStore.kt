@@ -22,6 +22,7 @@ class SiteStore(private val file: File) {
                     lastUrl = o.optString("lastUrl").takeIf { it.isNotEmpty() },
                     desktopUa = o.optBoolean("desktopUa"),
                     keepAlive = o.optBoolean("keepAlive"),
+                    hideUrl = o.optBoolean("hideUrl"),
                     createdAt = o.optLong("createdAt"),
                 )
             } // 数组顺序即展示顺序（支持拖动排序）
@@ -41,6 +42,7 @@ class SiteStore(private val file: File) {
                     .put("lastUrl", s.lastUrl.orEmpty())
                     .put("desktopUa", s.desktopUa)
                     .put("keepAlive", s.keepAlive)
+                    .put("hideUrl", s.hideUrl)
                     .put("createdAt", s.createdAt)
             )
         }

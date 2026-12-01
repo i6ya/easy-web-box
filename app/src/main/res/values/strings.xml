@@ -20,6 +20,7 @@
     <string name="edit_site">编辑网站</string>
     <string name="hint_name">名称（自己起，方便认出登录的是哪个）</string>
     <string name="hint_url">网址（如 example.com）</string>
+    <string name="check_hide_url">只显示自定义名称（隐藏网址与网页标题）</string>
     <string name="check_desktop">使用桌面版 UA（部分网站需要）</string>
     <string name="keep_alive">离开浏览页后保留页面状态（回主页再进不刷新，走什么样来什么样）</string>
     <string name="save">保存</string>
@@ -46,6 +47,8 @@
     <string name="settings">设置</string>
     <string name="settings_auto_refresh">自动刷新</string>
     <string name="settings_auto_refresh_desc">切回已打开的站点或 APP 回到前台时，自动刷新当前页面。关闭时切回来保持原样、不刷新。</string>
+    <string name="settings_version">版本 %1$s（build %2$d）</string>
+    <string name="settings_version_desc">每次更新都会递增版本号，用于确认装的是不是最新一版。详细改动见项目根目录 CHANGELOG.md。</string>
 
     <!-- 会话隔离 -->
     <string name="profile_unsupported_title">会话隔离不可用</string>

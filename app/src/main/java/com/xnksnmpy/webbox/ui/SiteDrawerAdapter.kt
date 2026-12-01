@@ -80,7 +80,9 @@ class SiteDrawerAdapter(
         val row = shown[position]
         val b = holder.binding
         b.textName.text = row.site.name
+        // 副标题为空（隐藏网址的站点）时整行隐藏，卡片只留名称、更紧凑
         b.textSubtitle.text = row.subtitle
+        b.textSubtitle.visibility = if (row.subtitle.isBlank()) View.GONE else View.VISIBLE
         bindIcon(b, row.site)
         // 当前站点：卡片高亮底色；其余用卡片默认底色
         val card = b.root

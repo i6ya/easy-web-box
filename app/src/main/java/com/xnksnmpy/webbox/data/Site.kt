@@ -9,6 +9,7 @@ package com.xnksnmpy.webbox.data
  * @param lastUrl   上次浏览到的页面地址，重开 APP 恢复用
  * @param desktopUa true 时使用桌面版 User-Agent
  * @param keepAlive true 时切走站点保留页面状态（WebView 暂存不销毁），切回来不刷新
+ * @param hideUrl   true 时只展示自定义名称，不显示网址与网页标题（抽屉副标题、顶栏地址栏）
  */
 data class Site(
     val id: String,
@@ -17,5 +18,6 @@ data class Site(
     val lastUrl: String? = null,
     val desktopUa: Boolean = false,
     val keepAlive: Boolean = false,
+    val hideUrl: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
 )

@@ -55,7 +55,7 @@ class BrowseActivity : AppCompatActivity() {
 
     /** 一个已打开的站点页面：独立 WebView + 恢复/错误状态 */
     private class Tab(
-        val site: Site,
+        var site: Site,
         val web: WebView,
     ) {
         var pendingScroll: Point? = null
@@ -138,7 +138,7 @@ class BrowseActivity : AppCompatActivity() {
         tab.web.requestFocus()
 
         binding.textTitle.text = tab.site.name
-        binding.textUrl.text = tab.web.url.orEmpty()
+        binding.textUrl.text = if (tab.site.hideUrl) "" else tab.web.url.orEmpty()
         binding.progress.visibility = View.GONE
         tab.errorMsg?.let { showError(it) } ?: hideError()
         // 页面加载完但切走时没来得及恢复的滚动位置，切回来补上
@@ -389,6 +389,7 @@ class BrowseActivity : AppCompatActivity() {
         val view = layoutInflater.inflate(R.layout.dialog_edit_site, null)
         val inputName = view.findViewById<TextInputEditText>(R.id.inputName)
         val inputUrl = view.findViewById<TextInputEditText>(R.id.inputUrl)
+        val checkHideUrl = view.findViewById<MaterialCheckBox>(R.id.checkHideUrl)
         val checkDesktop = view.findViewById<MaterialCheckBox>(R.id.checkDesktop)
         val checkKeepAlive = view.findViewById<MaterialCheckBox>(R.id.checkKeepAlive)
 
@@ -414,6 +415,7 @@ class BrowseActivity : AppCompatActivity() {
                 url = url,
                 desktopUa = checkDesktop.isChecked,
                 keepAlive = checkKeepAlive.isChecked,
+                hideUrl = checkHideUrl.isChecked,
             )
             store.add(added)
             dialog.dismiss()
@@ -427,10 +429,12 @@ class BrowseActivity : AppCompatActivity() {
         val view = layoutInflater.inflate(R.layout.dialog_edit_site, null)
         val inputName = view.findViewById<TextInputEditText>(R.id.inputName)
         val inputUrl = view.findViewById<TextInputEditText>(R.id.inputUrl)
+        val checkHideUrl = view.findViewById<MaterialCheckBox>(R.id.checkHideUrl)
         val checkDesktop = view.findViewById<MaterialCheckBox>(R.id.checkDesktop)
         val checkKeepAlive = view.findViewById<MaterialCheckBox>(R.id.checkKeepAlive)
         inputName.setText(existing.name)
         inputUrl.setText(existing.url)
+        checkHideUrl.isChecked = existing.hideUrl
         checkDesktop.isChecked = existing.desktopUa
         checkKeepAlive.isChecked = existing.keepAlive
 
@@ -455,6 +459,7 @@ class BrowseActivity : AppCompatActivity() {
                 url = url,
                 desktopUa = checkDesktop.isChecked,
                 keepAlive = checkKeepAlive.isChecked,
+                hideUrl = checkHideUrl.isChecked,
                 // 网址变了，上次页面位置作废
                 lastUrl = if (urlChanged) null else existing.lastUrl,
             )
@@ -470,7 +475,13 @@ class BrowseActivity : AppCompatActivity() {
                     showTab(openOrRestore(updated))
                 }
             } else if (currentTab?.site?.id == existing.id) {
-                binding.textTitle.text = updated.name
+                // 页面里的站点信息同步更新（隐藏网址开关不用重开页面，立即生效）
+                currentTab?.let { tab ->
+                    tab.site = updated
+                    site = updated
+                    binding.textTitle.text = updated.name
+                    binding.textUrl.text = if (updated.hideUrl) "" else tab.web.url.orEmpty()
+                }
             }
             dialog.dismiss()
             refreshDrawer()
@@ -518,7 +529,7 @@ class BrowseActivity : AppCompatActivity() {
         }
     }
 
-    /** 抽屉列表：全部站点 + 各自实时页面标题（已打开）或域名（未打开） + 当前高亮 */
+    /** 抽屉列表：全部站点 + 各自实时页面标题（已打开）或域名（未打开），隐藏网址的只留名称 + 当前高亮 */
     private fun refreshDrawer() {
         val curId = site?.id
         drawerAdapter.submit(
@@ -527,6 +538,7 @@ class BrowseActivity : AppCompatActivity() {
                 val host = Uri.parse(s.url).host ?: s.url
                 val title = tab?.web?.title.orEmpty()
                 val subtitle = when {
+                    s.hideUrl -> ""
                     tab != null && title.isNotBlank() -> title
                     tab != null -> tab.web.url.orEmpty().ifBlank { host }
                     else -> host
@@ -581,7 +593,7 @@ class BrowseActivity : AppCompatActivity() {
                 tab.errorMsg = null
             }
             if (view !== currentTab?.web) return // 后台页面的跳转不串台顶栏
-            binding.textUrl.text = url
+            binding.textUrl.text = if (site?.hideUrl == true) "" else url
             hideError()
         }
 
@@ -590,6 +602,10 @@ class BrowseActivity : AppCompatActivity() {
             tab.pageLoaded = true
             val isCurrent = view === currentTab?.web
             if (isCurrent) {
+                // 页面标题变化时刷新抽屉副标题（隐藏网址的站点不展示）
+                if (!tab.site.hideUrl && binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    refreshDrawer()
+                }
                 // 恢复离开时的滚动位置
                 tab.pendingScroll?.let {
                     view.post { view.scrollTo(it.x, it.y) }
@@ -611,7 +627,8 @@ class BrowseActivity : AppCompatActivity() {
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
-            if (view === currentTab?.web) binding.textUrl.text = url
+            if (view !== currentTab?.web) return
+            binding.textUrl.text = if (site?.hideUrl == true) "" else url
         }
     }
 

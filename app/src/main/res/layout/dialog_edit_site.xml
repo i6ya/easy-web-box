@@ -41,6 +41,13 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/checkHideUrl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/check_hide_url" />
+
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/checkDesktop"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -7,7 +7,7 @@
     android:layout_marginBottom="6dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardCornerRadius="14dp"
+    app:cardCornerRadius="8dp"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
 
@@ -71,7 +71,7 @@
                 android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
 
-        <!-- ⋮：编辑 / 重新打开 / 删除 菜单（长按卡片同款） -->
+        <!-- ⋮：编辑 / 删除 菜单（长按卡片同款） -->
         <ImageView
             android:id="@+id/btnMore"
             android:layout_width="30dp"

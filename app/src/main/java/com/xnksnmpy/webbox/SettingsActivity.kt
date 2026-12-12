@@ -17,6 +17,7 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBarInsets()
+        binding.btnBack.setOnClickListener { finish() }
 
         binding.switchAutoRefresh.isChecked = Prefs.autoRefresh(this)
         binding.switchAutoRefresh.setOnCheckedChangeListener { _, checked ->

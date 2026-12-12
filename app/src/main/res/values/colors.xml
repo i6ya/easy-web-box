@@ -1,4 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_bg">#3D5AFE</color>
+
+    <!-- 主题配色：蓝色系，替换 Material 3 默认的紫色 -->
+    <color name="blue_primary">#2D6CDF</color>
+    <color name="blue_on_primary">#FFFFFF</color>
+    <color name="blue_primary_container">#DCE7FB</color>
+    <color name="blue_on_primary_container">#0B2A5C</color>
+    <color name="blue_secondary">#4B6A8F</color>
+    <color name="blue_on_secondary">#FFFFFF</color>
+    <color name="blue_secondary_container">#D9E4F3</color>
+    <color name="blue_on_secondary_container">#12283D</color>
+
+    <color name="bg_surface">#F7F9FC</color>
+    <color name="bg_surface_variant">#E7ECF3</color>
+    <color name="bg_surface_container_low">#F1F4F9</color>
+    <color name="bg_surface_container">#EBEFF5</color>
+    <color name="bg_surface_container_high">#E5EAF1</color>
+    <color name="bg_surface_container_highest">#DFE5ED</color>
+
+    <color name="text_on_surface">#1A1C1F</color>
+    <color name="text_on_surface_variant">#43474E</color>
+    <color name="line_outline">#767B85</color>
+    <color name="line_outline_variant">#C7CDD6</color>
 </resources>

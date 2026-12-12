@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色模式：主色保持蓝色，背景/文字换深色系（否则会沿用浅色底配浅色字） -->
+    <color name="blue_primary">#A8C4F5</color>
+    <color name="blue_on_primary">#0B2A5C</color>
+    <color name="blue_primary_container">#1E4A8F</color>
+    <color name="blue_on_primary_container">#DCE7FB</color>
+    <color name="blue_secondary">#B0C8E0</color>
+    <color name="blue_on_secondary">#12283D</color>
+    <color name="blue_secondary_container">#33475C</color>
+    <color name="blue_on_secondary_container">#D9E4F3</color>
+
+    <color name="bg_surface">#121417</color>
+    <color name="bg_surface_variant">#41474F</color>
+    <color name="bg_surface_container_low">#1A1C20</color>
+    <color name="bg_surface_container">#1E2125</color>
+    <color name="bg_surface_container_high">#282A2F</color>
+    <color name="bg_surface_container_highest">#33353A</color>
+
+    <color name="text_on_surface">#E3E5EA</color>
+    <color name="text_on_surface_variant">#C3C7CF</color>
+    <color name="line_outline">#8D9199</color>
+    <color name="line_outline_variant">#43474E</color>
+</resources>

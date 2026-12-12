@@ -1,9 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- 公共部分：蓝色主题色 + 适中的圆角（M3 默认弹窗 28dp 偏大） -->
+    <style name="Theme.WebBox.Base" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorOnPrimary">@color/blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/blue_on_primary_container</item>
+        <item name="colorSecondary">@color/blue_secondary</item>
+        <item name="colorOnSecondary">@color/blue_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/blue_on_secondary_container</item>
+        <item name="android:colorBackground">@color/bg_surface</item>
+        <item name="colorSurface">@color/bg_surface</item>
+        <item name="colorOnSurface">@color/text_on_surface</item>
+        <item name="colorSurfaceVariant">@color/bg_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/text_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/bg_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/bg_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/bg_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/bg_surface_container_highest</item>
+        <item name="colorOutline">@color/line_outline</item>
+        <item name="colorOutlineVariant">@color/line_outline_variant</item>
+
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.WebBox.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.WebBox.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.WebBox.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.WebBox.ExtraLarge</item>
+    </style>
+
+    <style name="ShapeAppearance.WebBox.Small" parent="ShapeAppearance.Material3.SmallComponent">
+        <item name="cornerSize">6dp</item>
+    </style>
+
+    <!-- 输入框、按钮、开关轨道 -->
+    <style name="ShapeAppearance.WebBox.Medium" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">10dp</item>
+    </style>
+
+    <style name="ShapeAppearance.WebBox.Large" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <!-- 弹窗、卡片 -->
+    <style name="ShapeAppearance.WebBox.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerSize">16dp</item>
+    </style>
+
     <!-- 浅色模式：系统栏图标用深色。targetSdk 35 强制 edge-to-edge 后状态栏透明，
          图标默认白色，浮在浅色背景上几乎不可见，必须显式声明 light 外观 -->
-    <style name="Theme.WebBox" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.WebBox" parent="Theme.WebBox.Base">
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>

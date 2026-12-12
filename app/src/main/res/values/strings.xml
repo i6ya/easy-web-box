@@ -45,6 +45,7 @@
 
     <!-- 设置 -->
     <string name="settings">设置</string>
+    <string name="back">返回</string>
     <string name="settings_auto_refresh">自动刷新</string>
     <string name="settings_auto_refresh_desc">切回已打开的站点或 APP 回到前台时，自动刷新当前页面。关闭时切回来保持原样、不刷新。</string>
     <string name="settings_version">版本 %1$s（build %2$d）</string>

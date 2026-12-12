@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- 深色模式：背景变暗，系统栏图标保持白色（覆盖 values 下的浅色模式声明） -->
-    <style name="Theme.WebBox" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.WebBox" parent="Theme.WebBox.Base">
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
     </style>

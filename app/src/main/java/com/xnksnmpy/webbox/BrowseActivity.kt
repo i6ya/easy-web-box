@@ -313,21 +313,19 @@ class BrowseActivity : AppCompatActivity() {
         if (!drawerAdapter.isFiltering) drawerTouchHelper.startDrag(vh)
     }
 
-    /** 站点操作菜单（点卡片右侧 ⋮ 或长按卡片）：编辑 / 重新打开 / 删除 */
+    /** 站点操作菜单（点卡片右侧 ⋮ 或长按卡片）：编辑 / 删除 */
     private fun showSiteMenu(target: Site) {
         MaterialAlertDialogBuilder(this)
             .setTitle(target.name)
             .setItems(
                 arrayOf(
                     getString(R.string.menu_edit),
-                    getString(R.string.menu_reopen),
                     getString(R.string.menu_delete),
                 )
             ) { _, which ->
                 when (which) {
                     0 -> showEditDialog(target)
-                    1 -> showReopenDialog(target)
-                    2 -> onDrawerDelete(target)
+                    1 -> onDrawerDelete(target)
                 }
             }
             .show()
@@ -483,37 +481,6 @@ class BrowseActivity : AppCompatActivity() {
                     binding.textUrl.text = if (updated.hideUrl) "" else tab.web.url.orEmpty()
                 }
             }
-            dialog.dismiss()
-            refreshDrawer()
-        }
-    }
-
-    /** 指定起始地址重新打开站点：覆盖该站点已保存的页面位置（含暂存页面与历史） */
-    private fun showReopenDialog(site: Site) {
-        val view = layoutInflater.inflate(R.layout.dialog_reopen_site, null)
-        val inputUrl = view.findViewById<TextInputEditText>(R.id.inputReopenUrl)
-        inputUrl.setText(site.lastUrl ?: site.url)
-
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.reopen_title, site.name))
-            .setView(view)
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.reopen_ok, null)
-            .create()
-        dialog.show()
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val raw = inputUrl.text?.toString()?.trim().orEmpty()
-            val url = if (raw.isEmpty()) site.url else SiteStore.normalizeUrl(raw)
-            if (url == null) {
-                Toast.makeText(this, R.string.invalid_url, Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            store.update(site.copy(lastUrl = url))
-            // 旧页面位置作废：暂存池与落盘状态一并清除；正开着就按新地址重开
-            WebViewPool.destroy(site.id)
-            WebViewState.clear(this, site.id)
-            val wasCurrent = closeTabForEdit(site.id)
-            if (wasCurrent) showTab(openOrRestore(store.findById(site.id) ?: site.copy(lastUrl = url)))
             dialog.dismiss()
             refreshDrawer()
         }

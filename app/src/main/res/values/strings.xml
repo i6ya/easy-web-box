@@ -6,6 +6,7 @@
     <string name="menu_reopen">重新打开（设置地址）</string>
     <string name="menu_edit">编辑</string>
     <string name="menu_delete">删除</string>
+    <string name="menu_clear_data">清除缓存和 Cookie</string>
     <string name="reopen_title">重新打开「%1$s」</string>
     <string name="reopen_ok">重新打开</string>
     <string name="reopen_hint">提示：将以该地址重新打开此站点，覆盖已保存的页面位置（含暂存页面与历史）。</string>
@@ -26,12 +27,18 @@
     <string name="save">保存</string>
     <string name="cancel">取消</string>
     <string name="invalid_url">网址格式不对，请检查后重试</string>
+    <string name="scan_qr">扫描二维码填入网址</string>
+    <string name="scan_invalid">二维码里没有可用的网址</string>
+    <string name="scan_prompt">将二维码放入框内，即可自动识别</string>
 
     <!-- 删除 -->
     <string name="delete">删除</string>
     <string name="delete_confirm_title">删除「%1$s」？</string>
     <string name="delete_confirm_msg">删除后需要重新添加才能继续访问该网站。</string>
     <string name="check_wipe_data">同时清除该站点的登录数据（Cookie/账号）</string>
+    <string name="site_clear_confirm_title">清除「%1$s」的缓存和 Cookie？</string>
+    <string name="site_clear_confirm_msg">该站点的网页缓存与登录状态（Cookie）将被清除，需要重新登录；站点本身仍保留在列表中。</string>
+    <string name="site_clear_done">已清除该站点的缓存和 Cookie</string>
 
     <!-- 浏览页 -->
     <string name="nav_refresh">刷新</string>
@@ -48,6 +55,12 @@
     <string name="back">返回</string>
     <string name="settings_auto_refresh">自动刷新</string>
     <string name="settings_auto_refresh_desc">切回已打开的站点或 APP 回到前台时，自动刷新当前页面。关闭时切回来保持原样、不刷新。</string>
+    <string name="settings_clear_data">清除缓存和 Cookie</string>
+    <string name="settings_clear_data_desc">清除所有站点的网页缓存、Cookie 与本地存储，清除后各网站需要重新登录。</string>
+    <string name="settings_clear_data_btn">清除</string>
+    <string name="clear_confirm_title">清除缓存和 Cookie？</string>
+    <string name="clear_confirm_msg">将清除所有站点的网页缓存与 Cookie，各网站需要重新登录。</string>
+    <string name="clear_done">已清除缓存和 Cookie</string>
     <string name="settings_version">版本 %1$s（build %2$d）</string>
     <string name="settings_version_desc">每次更新都会递增版本号，用于确认装的是不是最新一版。详细改动见项目根目录 CHANGELOG.md。</string>
 

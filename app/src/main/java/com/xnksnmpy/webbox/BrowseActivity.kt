@@ -33,6 +33,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.xnksnmpy.webbox.data.IconCache
 import com.xnksnmpy.webbox.data.Prefs
 import com.xnksnmpy.webbox.data.Site
@@ -75,6 +77,41 @@ class BrowseActivity : AppCompatActivity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pausedAt = 0L   // 上次退到后台的时刻，自动刷新用（0 = 不是从后台回来）
+
+    /** 扫码后要把网址填回哪个编辑弹窗；null 表示走「添加网站」弹窗 */
+    private var scanForEdit: Site? = null
+
+    private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
+        val target = scanForEdit
+        scanForEdit = null
+        val text = result.contents?.trim().orEmpty()
+        if (text.isEmpty()) return@registerForActivityResult
+        val url = SiteStore.normalizeUrl(text)
+        if (url == null) {
+            Toast.makeText(this, R.string.scan_invalid, Toast.LENGTH_SHORT).show()
+        } else if (target != null) {
+            showEditDialog(target, prefillUrl = url)
+        } else {
+            showAddSiteDialog(prefillUrl = url)
+        }
+    }
+
+    /** 打开竖屏扫码页；识别结果回来后填回对应的编辑弹窗 */
+    private fun launchScan(target: Site?) {
+        scanForEdit = target
+        val options = ScanOptions()
+            .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            .setPrompt(getString(R.string.scan_prompt))
+            .setBeepEnabled(false)
+            .setOrientationLocked(true)
+        scanLauncher.launch(options)
+    }
+
+    private val settingsLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            // 设置页清除了缓存 / Cookie：刷新当前页，让新的会话状态立即生效
+            if (result.resultCode == RESULT_OK) reloadCurrent()
+        }
 
     private val fileChooserLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -264,8 +301,9 @@ class BrowseActivity : AppCompatActivity() {
         binding.titleBlock.setOnClickListener { openDrawer() }
         binding.drawerSearch.doAfterTextChanged { drawerAdapter.filter(it?.toString().orEmpty()) }
         binding.btnAddSite.setOnClickListener { showAddSiteDialog() }
+        binding.btnScanSite.setOnClickListener { launchScan(null) }
         binding.btnSettings.setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
+            settingsLauncher.launch(Intent(this, SettingsActivity::class.java))
         }
     }
 
@@ -313,20 +351,38 @@ class BrowseActivity : AppCompatActivity() {
         if (!drawerAdapter.isFiltering) drawerTouchHelper.startDrag(vh)
     }
 
-    /** 站点操作菜单（点卡片右侧 ⋮ 或长按卡片）：编辑 / 删除 */
+    /** 站点操作菜单（点卡片右侧 ⋮ 或长按卡片）：编辑 / 清除缓存与 Cookie / 删除 */
     private fun showSiteMenu(target: Site) {
         MaterialAlertDialogBuilder(this)
             .setTitle(target.name)
             .setItems(
                 arrayOf(
                     getString(R.string.menu_edit),
+                    getString(R.string.menu_clear_data),
                     getString(R.string.menu_delete),
                 )
             ) { _, which ->
                 when (which) {
                     0 -> showEditDialog(target)
-                    1 -> onDrawerDelete(target)
+                    1 -> onClearSiteData(target)
+                    2 -> onDrawerDelete(target)
                 }
+            }
+            .show()
+    }
+
+    /** 只清除该站点的缓存与 Cookie（保留站点条目），正开着就清掉重开 */
+    private fun onClearSiteData(target: Site) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.site_clear_confirm_title, target.name))
+            .setMessage(R.string.site_clear_confirm_msg)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.menu_clear_data) { _, _ ->
+                WebProfileManager.clearSiteData(this, target.id)
+                WebViewPool.destroy(target.id)
+                WebViewState.clear(this, target.id)
+                if (closeTabForEdit(target.id)) showTab(openOrRestore(target))
+                Toast.makeText(this, R.string.site_clear_done, Toast.LENGTH_SHORT).show()
             }
             .show()
     }
@@ -383,20 +439,27 @@ class BrowseActivity : AppCompatActivity() {
     }
 
     /** 抽屉底部新增站点；还没有打开任何页面时（首次使用）添加后直接打开 */
-    private fun showAddSiteDialog() {
+    private fun showAddSiteDialog(prefillUrl: String? = null) {
         val view = layoutInflater.inflate(R.layout.dialog_edit_site, null)
         val inputName = view.findViewById<TextInputEditText>(R.id.inputName)
         val inputUrl = view.findViewById<TextInputEditText>(R.id.inputUrl)
         val checkHideUrl = view.findViewById<MaterialCheckBox>(R.id.checkHideUrl)
         val checkDesktop = view.findViewById<MaterialCheckBox>(R.id.checkDesktop)
         val checkKeepAlive = view.findViewById<MaterialCheckBox>(R.id.checkKeepAlive)
-
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.add_site)
             .setView(view)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.save, null)
             .create()
+        view.findViewById<View>(R.id.btnScan).setOnClickListener {
+            dialog.dismiss()
+            launchScan(null)
+        }
+        if (!prefillUrl.isNullOrEmpty()) {
+            inputUrl.setText(prefillUrl)
+            inputName.setText(Uri.parse(prefillUrl).host ?: "")
+        }
         dialog.show()
         // 自己接管确定键：校验失败时弹窗不关闭
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -419,11 +482,13 @@ class BrowseActivity : AppCompatActivity() {
             dialog.dismiss()
             if (currentTab == null) showTab(openOrRestore(added))
             refreshDrawer()
+            // 添加成功后立刻后台缓存站点图标，抓取完刷新抽屉换上图标
+            IconCache.fetchIfNeeded(this, added) { refreshDrawer() }
         }
     }
 
-    /** 编辑站点（名称 / 网址 / 桌面 UA / 保留页面） */
-    private fun showEditDialog(existing: Site) {
+    /** 编辑站点（名称 / 网址 / 桌面 UA / 保留页面）；prefillUrl 为扫码识别出的新网址 */
+    private fun showEditDialog(existing: Site, prefillUrl: String? = null) {
         val view = layoutInflater.inflate(R.layout.dialog_edit_site, null)
         val inputName = view.findViewById<TextInputEditText>(R.id.inputName)
         val inputUrl = view.findViewById<TextInputEditText>(R.id.inputUrl)
@@ -431,7 +496,7 @@ class BrowseActivity : AppCompatActivity() {
         val checkDesktop = view.findViewById<MaterialCheckBox>(R.id.checkDesktop)
         val checkKeepAlive = view.findViewById<MaterialCheckBox>(R.id.checkKeepAlive)
         inputName.setText(existing.name)
-        inputUrl.setText(existing.url)
+        inputUrl.setText(prefillUrl ?: existing.url)
         checkHideUrl.isChecked = existing.hideUrl
         checkDesktop.isChecked = existing.desktopUa
         checkKeepAlive.isChecked = existing.keepAlive
@@ -442,6 +507,10 @@ class BrowseActivity : AppCompatActivity() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.save, null)
             .create()
+        view.findViewById<View>(R.id.btnScan).setOnClickListener {
+            dialog.dismiss()
+            launchScan(existing)
+        }
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val name = inputName.text?.toString()?.trim().orEmpty()
@@ -466,6 +535,11 @@ class BrowseActivity : AppCompatActivity() {
             val behaviorChanged = urlChanged ||
                 existing.desktopUa != checkDesktop.isChecked ||
                 !checkKeepAlive.isChecked
+            if (urlChanged) {
+                IconCache.iconFile(this, existing.id).delete()
+                IconCache.evict(existing.id)
+                IconCache.fetchIfNeeded(this, updated) { refreshDrawer() }
+            }
             if (behaviorChanged) {
                 WebViewPool.destroy(existing.id)
                 WebViewState.clear(this, existing.id)

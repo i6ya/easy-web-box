@@ -12,8 +12,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // 版本号：每次改动递增，同步在根目录 CHANGELOG.md 记一笔（设置页会显示当前版本）
-        versionCode = 8
-        versionName = "0.6.2"
+        versionCode = 10
+        versionName = "0.7.1"
     }
 
     buildTypes {
@@ -40,4 +40,5 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.webkit)
     implementation(libs.material)
+    implementation(libs.zxing.android.embedded)
 }

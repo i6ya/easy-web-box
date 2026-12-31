@@ -1,7 +1,14 @@
 package com.xnksnmpy.webbox.web
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.webkit.CookieManager
+import android.webkit.WebStorage
+import android.webkit.WebView
+import android.webkit.WebViewDatabase
 import androidx.webkit.Profile
 import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 
 /**
@@ -36,6 +43,47 @@ object WebProfileManager {
             store.getProfile(name)?.cookieManager?.removeAllCookies(null)
             store.deleteProfile(name)
         } catch (_: Exception) {
+        }
+    }
+
+    /** 清除单个站点的 Cookie 与网页缓存（需在主线程调用） */
+    fun clearSiteData(context: Context, siteId: String) {
+        try {
+            val profile = profileFor(siteId)
+            val cookieManager = profile?.cookieManager ?: CookieManager.getInstance()
+            cookieManager.removeAllCookies(null)
+            cookieManager.flush()
+            clearHttpCache(context.applicationContext, profile)
+        } catch (_: Exception) {
+        }
+    }
+
+    /** 清除所有站点（以及默认会话）的 Cookie、网页缓存、localStorage 与表单数据（需在主线程调用） */
+    fun clearAllData(context: Context, siteIds: List<String>) {
+        val app = context.applicationContext
+        siteIds.forEach { clearSiteData(app, it) }
+        try {
+            if (!profileSupported) {
+                val cm = CookieManager.getInstance()
+                cm.removeAllCookies(null)
+                cm.flush()
+                clearHttpCache(app, null)
+            }
+            WebStorage.getInstance().deleteAllData()
+            WebViewDatabase.getInstance(app).clearFormData()
+            WebViewDatabase.getInstance(app).clearHttpAuthUsernamePassword()
+        } catch (_: Exception) {
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun clearHttpCache(context: Context, profile: Profile?) {
+        val wv = WebView(context)
+        try {
+            if (profile != null) WebViewCompat.setProfile(wv, profile.name)
+            wv.clearCache(true)
+        } finally {
+            wv.destroy()
         }
     }
 }

@@ -16,3 +16,16 @@
 
 - 运行时的 `sites.json`、`.zcodetemp/`、`.zcode/plans/` 不入库。
 - 界面统一浅色系，中文文案集中在 `app/src/main/res/values/strings.xml`。
+
+## 打包与局域网下载链接（用户说「打包」时按此执行）
+
+用户说「打包」时，除构建 APK 外要顺手配一个局域网下载链接：
+
+1. 构建调试包：`./gradlew.bat assembleDebug`（本机 Windows + bash）。
+2. 按当前版本号命名并复制到分享目录：
+   `mkdir -p ~/.capy/work/apk-share && cp app/build/outputs/apk/debug/app-debug.apk ~/.capy/work/apk-share/webbox-<versionName>.apk`
+3. 后台启动局域网 HTTP 服务（自动限时关闭，默认 5~10 分钟）：
+   `cd ~/.capy/work/apk-share && timeout 600 python -m http.server 8765 --bind 0.0.0.0`
+4. 用 `ipconfig` 取当前以太网 IPv4（如 192.168.1.13），`curl -sI` 验证后把链接
+   `http://<IPv4>:8765/webbox-<versionName>.apk` 发给用户，并说明多久后自动失效。
+5. 用户明确要求只给本地/局域网链接即可，不需要公网托管（设备不支持公网预览）。

@@ -19,6 +19,7 @@ object IconCache {
 
     private val mem = HashMap<String, Bitmap>()
     private val main = Handler(Looper.getMainLooper())
+    private val fetching = HashSet<String>()
 
     fun iconFile(context: Context, siteId: String): File =
         File(File(context.applicationContext.filesDir, "icons"), "$siteId.png")
@@ -34,49 +35,106 @@ object IconCache {
         return BitmapFactory.decodeFile(f.absolutePath)?.also { mem[siteId] = it }
     }
 
-    /** 已缓存则跳过；否则后台线程抓站点 favicon，成功后回调（主线程） */
+    /** 已缓存则跳过；否则后台线程抓站点图标并落盘，成功后回调（主线程） */
     fun fetchIfNeeded(context: Context, site: Site, onDone: () -> Unit) {
         if (iconFile(context, site.id).exists()) return
+        synchronized(fetching) {
+            if (!fetching.add(site.id)) return
+        }
         val appCtx = context.applicationContext
         Thread {
-            val uri = Uri.parse(site.url)
-            val scheme = uri.scheme ?: "https"
-            val host = uri.host ?: return@Thread
-            // 两个候选：苹果触摸图标（通常更清晰）、经典 favicon
-            for (path in arrayOf("/apple-touch-icon.png", "/favicon.ico")) {
-                try {
-                    val conn = URL("$scheme://$host$path").openConnection() as HttpURLConnection
-                    try {
-                        conn.connectTimeout = 5000
-                        conn.readTimeout = 5000
-                        conn.instanceFollowRedirects = true
-                        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) WebBox/1.0")
-                        if (conn.responseCode == 200) {
-                            val bmp = BitmapFactory.decodeStream(conn.inputStream)
-                            if (bmp != null) {
-                                val out = if (maxOf(bmp.width, bmp.height) > 128) {
-                                    val ratio = 128f / maxOf(bmp.width, bmp.height)
-                                    Bitmap.createScaledBitmap(
-                                        bmp,
-                                        (bmp.width * ratio).toInt().coerceAtLeast(1),
-                                        (bmp.height * ratio).toInt().coerceAtLeast(1),
-                                        true
-                                    )
-                                } else bmp
-                                val f = iconFile(appCtx, site.id)
-                                f.parentFile?.mkdirs()
-                                FileOutputStream(f).use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                                mem[site.id] = out
-                                main.post { onDone() }
-                                return@Thread
-                            }
-                        }
-                    } finally {
-                        conn.disconnect()
-                    }
-                } catch (_: Exception) {
+            try {
+                val uri = Uri.parse(site.url)
+                val scheme = uri.scheme ?: "https"
+                val host = uri.host ?: return@Thread
+                val base = "$scheme://$host"
+                // 优先从首页 HTML 里找声明的图标，再试苹果触摸图标和经典 favicon
+                val candidates = LinkedHashSet<String>()
+                htmlIconUrl(base).orEmpty().let { if (it.isNotEmpty()) candidates.add(it) }
+                candidates.add("$base/apple-touch-icon.png")
+                candidates.add("$base/favicon.ico")
+                for (url in candidates) {
+                    val bmp = download(url) ?: continue
+                    val out = if (maxOf(bmp.width, bmp.height) > 128) {
+                        val ratio = 128f / maxOf(bmp.width, bmp.height)
+                        Bitmap.createScaledBitmap(
+                            bmp,
+                            (bmp.width * ratio).toInt().coerceAtLeast(1),
+                            (bmp.height * ratio).toInt().coerceAtLeast(1),
+                            true
+                        )
+                    } else bmp
+                    val f = iconFile(appCtx, site.id)
+                    f.parentFile?.mkdirs()
+                    FileOutputStream(f).use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    mem[site.id] = out
+                    main.post { onDone() }
+                    return@Thread
                 }
+            } catch (_: Exception) {
+            } finally {
+                synchronized(fetching) { fetching.remove(site.id) }
             }
         }.start()
+    }
+
+    private fun open(url: String): HttpURLConnection? =
+        (URL(url).openConnection() as? HttpURLConnection)?.apply {
+            connectTimeout = 5000
+            readTimeout = 5000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Mozilla/5.0 (Android) WebBox/1.0")
+        }
+
+    /** 抓站点首页，解析 <link rel="...icon..."> 的 href 并补全为绝对地址 */
+    private fun htmlIconUrl(base: String): String? {
+        return try {
+            val conn = open(base) ?: return null
+            try {
+                if (conn.responseCode !in 200..399) return null
+                val html = conn.inputStream.use { input ->
+                    val buf = ByteArray(512 * 1024)
+                    var n = 0
+                    while (n < buf.size) {
+                        val r = input.read(buf, n, buf.size - n)
+                        if (r < 0) break
+                        n += r
+                    }
+                    String(buf, 0, n, Charsets.UTF_8)
+                }
+                val links = Regex("<link\\b[^>]*>", RegexOption.IGNORE_CASE).findAll(html)
+                for (m in links) {
+                    val tag = m.value
+                    val rel = Regex("rel\\s*=\\s*[\"']?([^\"'>]+)", RegexOption.IGNORE_CASE)
+                        .find(tag)?.groupValues?.get(1).orEmpty()
+                    if (!rel.contains("icon", ignoreCase = true)) continue
+                    val href = Regex("href\\s*=\\s*[\"']?([^\"'>\\s]+)", RegexOption.IGNORE_CASE)
+                        .find(tag)?.groupValues?.get(1)?.replace("&amp;", "&") ?: continue
+                    val abs = if (href.startsWith("//")) "https:$href"
+                    else if (href.startsWith("http://") || href.startsWith("https://")) href
+                    else URL(URL(base), href).toString()
+                    if (abs.startsWith("http")) return abs
+                }
+                null
+            } finally {
+                conn.disconnect()
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun download(url: String): Bitmap? {
+        return try {
+            val conn = open(url) ?: return null
+            try {
+                if (conn.responseCode != 200) return null
+                BitmapFactory.decodeStream(conn.inputStream)
+            } finally {
+                conn.disconnect()
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 }

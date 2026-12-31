@@ -1,5 +1,10 @@
 # 站点盒子 (easy-web-box)
 
+仓库地址：
+
+- GitHub：https://github.com/i6ya/easy-web-box
+- Gitee：https://gitee.com/i6ya/easy-web-box
+
 一个"**每个网站一个独立登录会话**"的安卓极简浏览器。给常用的后台、管理面板各建一个卡片，登录互不干扰、退出不丢，打开 APP 直接回到上次离开的页面。
 
 ## 功能特性
